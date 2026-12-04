@@ -1,0 +1,97 @@
+<![CDATA[
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crazy Taxi 3D</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<script>
+// Scene setup
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb); // Sky blue
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 1.6, 5);
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambientLight);
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+directionalLight.position.set(5, 10, 7.5);
+scene.add(directionalLight);
+
+// Ground
+const groundGeometry = new THREE.PlaneGeometry(100, 100);
+const groundMaterial = new THREE.MeshStandardMaterial({color: 0x228B22}); // Forest green
+const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+// Car (simple cube)
+const carGeometry = new THREE.BoxGeometry(1, 0.5, 2);
+const carMaterial = new THREE.MeshStandardMaterial({color: 0xff0000}); // Red
+const car = new THREE.Mesh(carGeometry, carMaterial);
+car.position.y = 0.25;
+scene.add(car);
+
+// Controls
+const keys = {};
+document.addEventListener('keydown', (e) => keys[e.code] = true);
+document.addEventListener('keyup', (e) => keys[e.code] = false);
+
+// Movement variables
+let velocity = 0;
+const acceleration = 0.05;
+const deceleration = 0.01;
+const maxSpeed = 0.2;
+
+// Animation loop
+function animate() {
+    requestAnimationFrame(animate);
+    
+    // Movement logic
+    if (keys['ArrowUp'] || keys['KeyW']) {
+        velocity += acceleration;
+        if (velocity > maxSpeed) velocity = maxSpeed;
+    } else if (keys['ArrowDown'] || keys['KeyS']) {
+        velocity -= acceleration;
+        if (velocity < -maxSpeed) velocity = -maxSpeed;
+    } else {
+        if (velocity > 0) {
+            velocity -= deceleration;
+            if (velocity < 0) velocity = 0;
+        } else if (velocity < 0) {
+            velocity += deceleration;
+            if (velocity > 0) velocity = 0;
+        }
+    }
+    
+    // Update car position
+    car.position.z += velocity;
+    
+    // Keep car within bounds
+    if (car.position.z > 5) car.position.z = -5;
+    if (car.position.z < -5) car.position.z = 5;
+    
+    renderer.render(scene, camera);
+}
+animate();
+
+// Handle window resize
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
+]]>

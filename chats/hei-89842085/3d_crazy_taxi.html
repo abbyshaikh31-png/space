@@ -1,0 +1,86 @@
+<![CDATA[<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Crazy Taxi</title>
+    <style>body{margin:0;overflow:hidden}canvas{display:block}</style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+</head>
+<body>
+<script>
+// Scene setup
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x202020);
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 1.6, 5);
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Lighting
+const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambient);
+const directional = new THREE.DirectionalLight(0xffffff, 0.8);
+directional.position.set(5, 10, 7.5);
+scene.add(directional);
+
+// Car (simple box)
+const carGeometry = new THREE.BoxGeometry(1, 0.5, 2);
+const carMaterial = new THREE.MeshStandardMaterial({color: 0xff0000});
+const car = new THREE.Mesh(carGeometry, carMaterial);
+scene.add(car);
+
+// Road
+const roadGeometry = new THREE.PlaneGeometry(20, 20);
+const roadMaterial = new THREE.MeshStandardMaterial({color: 0x333333, side: THREE.DoubleSide});
+const road = new THREE.Mesh(roadGeometry, roadMaterial);
+road.rotation.x = -Math.PI/2;
+scene.add(road);
+
+// Buildings
+const buildings = [];
+for(let i = 0; i < 10; i++) {
+    const height = Math.random() * 5 + 2;
+    const building = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, height, 1.5),
+        new THREE.MeshStandardMaterial({color: 0x444444})
+    );
+    building.position.set((i-5)*3, height/2, 0);
+    scene.add(building);
+    buildings.push(building);
+}
+
+// Controls
+const keys = {};
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// Animation loop
+function animate() {
+    requestAnimationFrame(animate);
+    
+    // Car movement
+    const speed = 0.1;
+    if(keys['ArrowUp']) car.position.z -= speed;
+    if(keys['ArrowDown']) car.position.z += speed;
+    if(keys['ArrowLeft']) car.position.x -= speed;
+    if(keys['ArrowRight']) car.position.x += speed;
+    
+    // Camera follow
+    camera.position.set(car.position.x, 1.6, car.position.z + 5);
+    camera.lookAt(car.position.x, 1.6, car.position.z);
+    
+    renderer.render(scene, camera);
+}
+animate();
+
+// Resize handler
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
+]]>
